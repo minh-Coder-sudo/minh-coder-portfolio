@@ -101,7 +101,7 @@ function ProjectCard({ project, priority, onOpen }) {
   const cover = project.images[0];
 
   return (
-    <article className={`project-card project-card-${project.accent}`}>
+    <article className={`project-card project-card-${project.accent}`} data-reveal>
       <button className="project-image-button" type="button" onClick={() => onOpen(project)}>
         <img src={cover.src} alt={cover.alt} width={cover.width} height={cover.height} loading={priority ? "eager" : "lazy"} decoding="async" />
         <span className="image-button-label">View screens <ArrowIcon /></span>
@@ -209,6 +209,28 @@ function App() {
     return () => window.removeEventListener("popstate", openProjectFromUrl);
   }, []);
 
+  useEffect(() => {
+    const items = document.querySelectorAll("[data-reveal]");
+    document.body.classList.add("reveal-ready");
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      items.forEach((item) => item.classList.add("is-revealed"));
+      return () => document.body.classList.remove("reveal-ready");
+    }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-revealed");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.14 });
+    items.forEach((item) => observer.observe(item));
+    return () => {
+      observer.disconnect();
+      document.body.classList.remove("reveal-ready");
+    };
+  }, []);
+
   const copyEmail = async () => {
     try {
       await navigator.clipboard.writeText(EMAIL_ADDRESS);
@@ -276,14 +298,14 @@ function App() {
           </figure>
         </section>
         <section className="work-section section" id="work">
-          <div className="shell"><div className="section-heading"><div><p className="section-kicker">Selected work</p><h2>Projects that show how I build.</h2></div><p>Each project is linked to its code, screens, and a concise summary of what it includes.</p></div><div className="project-grid">{projects.map((project, index) => <ProjectCard key={project.slug} project={project} priority={index === 0} onOpen={openProject} />)}</div></div>
+          <div className="shell"><div className="section-heading" data-reveal><div><p className="section-kicker">Selected work</p><h2>Projects that show how I build.</h2></div><p>Each project is linked to its code, screens, and a concise summary of what it includes.</p></div><div className="project-grid">{projects.map((project, index) => <ProjectCard key={project.slug} project={project} priority={index === 0} onOpen={openProject} />)}</div></div>
         </section>
         <section className="profile-section section" id="profile">
-          <div className="shell profile-grid"><div className="profile-intro"><p className="section-kicker">Profile</p><h2>A practical foundation for product work.</h2><p>I study Software Engineering at Industrial University of Ho Chi Minh City. I enjoy translating requirements into useful flows, from data models and APIs to interfaces people can understand.</p><a className="text-link profile-contact" href="#contact">Start a conversation <ArrowIcon /></a></div><dl className="profile-facts"><div><dt>Education</dt><dd>Software Engineering<br />Industrial University of Ho Chi Minh City</dd></div><div><dt>Study since</dt><dd>2023</dd></div><div><dt>English</dt><dd>TOEIC score 845</dd></div><div><dt>Availability</dt><dd>Internship & fresher opportunities</dd></div></dl></div>
+          <div className="shell profile-grid"><div className="profile-intro" data-reveal><p className="section-kicker">Profile</p><h2>A practical foundation for product work.</h2><p>I study Software Engineering at Industrial University of Ho Chi Minh City. I enjoy translating requirements into useful flows, from data models and APIs to interfaces people can understand.</p><a className="text-link profile-contact" href="#contact">Start a conversation <ArrowIcon /></a></div><dl className="profile-facts" data-reveal><div><dt>Education</dt><dd>Software Engineering<br />Industrial University of Ho Chi Minh City</dd></div><div><dt>Study since</dt><dd>2023</dd></div><div><dt>English</dt><dd>TOEIC score 845</dd></div><div><dt>Availability</dt><dd>Internship & fresher opportunities</dd></div></dl></div>
         </section>
-        <section className="skills-section section" id="skills"><div className="shell skills-layout"><div className="skills-heading"><p className="section-kicker">Tools I use</p><h2>Technology with a place in the work.</h2></div><div className="skill-groups">{skillGroups.map((group) => <article className="skill-group" key={group.name}><h3>{group.name}</h3><p>{group.note}</p><ul>{group.tools.map((tool) => <li key={tool}>{tool}</li>)}</ul></article>)}</div></div></section>
-        <section className="contact-section section" id="contact"><div className="shell contact-layout"><div className="contact-copy"><p className="section-kicker">Contact</p><h2>Let’s discuss the next opportunity.</h2><p>I’m open to software developer internship and fresher opportunities in Ho Chi Minh City, hybrid, or remote teams.</p><a className="contact-email" href={`mailto:${EMAIL_ADDRESS}`}>{EMAIL_ADDRESS}</a><button className="copy-email" type="button" onClick={copyEmail}><CopyIcon /> {copied ? "Email copied" : "Copy email"}</button><div className="social-links" aria-label="Professional links"><ExternalLink href="https://github.com/minh-Coder-sudo">GitHub</ExternalLink><ExternalLink href="https://www.linkedin.com/in/quang-minh-dang-754644387/">LinkedIn</ExternalLink><a className="text-link" href="tel:+84919224071">Call +84 919 224 071</a></div></div>
-          <form className="contact-form" onSubmit={sendEmail} noValidate><div className="form-field"><label htmlFor="name">Your name</label><input id="name" name="name" type="text" autoComplete="name" value={form.name} onChange={updateForm} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "name-error" : undefined} placeholder="Nguyen Van A…" />{errors.name ? <p id="name-error" className="field-error">{errors.name}</p> : null}</div><div className="form-field"><label htmlFor="email">Email address</label><input id="email" name="email" type="email" inputMode="email" autoComplete="email" spellCheck="false" value={form.email} onChange={updateForm} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "email-error" : undefined} placeholder="you@company.com…" />{errors.email ? <p id="email-error" className="field-error">{errors.email}</p> : null}</div><div className="form-field"><label htmlFor="message">How can I help?</label><textarea id="message" name="message" rows="5" autoComplete="off" value={form.message} onChange={updateForm} aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? "message-error" : undefined} placeholder="Tell Minh a little about the role or project…" />{errors.message ? <p id="message-error" className="field-error">{errors.message}</p> : null}</div><button className="button button-primary form-submit" type="submit" disabled={isSending}>{isSending ? "Sending…" : <>Send message <ArrowIcon /></>}</button>{formStatus.text ? <p className={`form-status ${formStatus.type}`} aria-live="polite">{formStatus.text}</p> : null}</form>
+        <section className="skills-section section" id="skills"><div className="shell skills-layout"><div className="skills-heading" data-reveal><p className="section-kicker">Tools I use</p><h2>Technology with a place in the work.</h2></div><div className="skill-groups">{skillGroups.map((group) => <article className="skill-group" data-reveal key={group.name}><h3>{group.name}</h3><p>{group.note}</p><ul>{group.tools.map((tool) => <li key={tool}>{tool}</li>)}</ul></article>)}</div></div></section>
+        <section className="contact-section section" id="contact"><div className="shell contact-layout"><div className="contact-copy" data-reveal><p className="section-kicker">Contact</p><h2>Let’s discuss the next opportunity.</h2><p>I’m open to software developer internship and fresher opportunities in Ho Chi Minh City, hybrid, or remote teams.</p><a className="contact-email" href={`mailto:${EMAIL_ADDRESS}`}>{EMAIL_ADDRESS}</a><button className="copy-email" type="button" onClick={copyEmail}><CopyIcon /> {copied ? "Email copied" : "Copy email"}</button><div className="social-links" aria-label="Professional links"><ExternalLink href="https://github.com/minh-Coder-sudo">GitHub</ExternalLink><ExternalLink href="https://www.linkedin.com/in/quang-minh-dang-754644387/">LinkedIn</ExternalLink><a className="text-link" href="tel:+84919224071">Call +84 919 224 071</a></div></div>
+          <form className="contact-form" data-reveal onSubmit={sendEmail} noValidate><div className="form-field"><label htmlFor="name">Your name</label><input id="name" name="name" type="text" autoComplete="name" value={form.name} onChange={updateForm} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "name-error" : undefined} placeholder="Nguyen Van A…" />{errors.name ? <p id="name-error" className="field-error">{errors.name}</p> : null}</div><div className="form-field"><label htmlFor="email">Email address</label><input id="email" name="email" type="email" inputMode="email" autoComplete="email" spellCheck="false" value={form.email} onChange={updateForm} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "email-error" : undefined} placeholder="you@company.com…" />{errors.email ? <p id="email-error" className="field-error">{errors.email}</p> : null}</div><div className="form-field"><label htmlFor="message">How can I help?</label><textarea id="message" name="message" rows="5" autoComplete="off" value={form.message} onChange={updateForm} aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? "message-error" : undefined} placeholder="Tell Minh a little about the role or project…" />{errors.message ? <p id="message-error" className="field-error">{errors.message}</p> : null}</div><button className="button button-primary form-submit" type="submit" disabled={isSending}>{isSending ? "Sending…" : <>Send message <ArrowIcon /></>}</button>{formStatus.text ? <p className={`form-status ${formStatus.type}`} aria-live="polite">{formStatus.text}</p> : null}</form>
         </div></section>
       </main>
       <footer className="site-footer"><div className="shell footer-content"><span>© 2026 Dang Quang Minh</span><a href="#top">Back to top ↑</a></div></footer>
