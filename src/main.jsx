@@ -1,531 +1,295 @@
-import { StrictMode, useEffect, useState } from "react";
+import { StrictMode, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import emailjs from "@emailjs/browser";
 import "./styles.css";
 
-const projects = [
-  {
-    number: "01",
-    name: "TeaMongo",
-    type: "Full-stack web app",
-    period: "Feb 2026 - May 2026",
-    stack: ["React", "Node.js", "Express", "MongoDB"],
-    description:
-      "Tea sales management platform with authentication, payments, email support, and static file serving.",
-    url: "https://tea-mongo.onrender.com",
-    repo: "https://github.com/minh-Coder-sudo/QuanLyQuanTraSua.git",
-    accent: "lime",
-    images: [
-      "/projects/tea-mango.png",
-      "/projects/tea-mango-story.png",
-      "/projects/tea-mango-news.png",
-    ],
-  },
-  {
-    number: "02",
-    name: "StarGuardian System",
-    type: "Desktop application",
-    period: "Feb 2026 - May 2026",
-    stack: ["Java Swing", "Hibernate", "MariaDB", "TCP/UDP"],
-    description:
-      "Multi-layered restaurant reservation and payment system built around a client-server architecture.",
-    repo: "https://github.com/quochuybt/QuanLyDatBanNhaHang.git",
-    accent: "violet",
-    images: [
-      "/projects/starguardian.png",
-      "/projects/starguardian-menu.png",
-      "/projects/starguardian-tables.png",
-    ],
-  },
-  {
-    number: "03",
-    name: "Louis Hotel",
-    type: "Desktop application",
-    period: "Aug 2025 - Dec 2025",
-    stack: ["JavaFX", "FXML", "SQL Server", "JDBC"],
-    description:
-      "Hotel room and service management application, with CRUD stored procedures and an MVC architecture.",
-    repo: "https://github.com/nvhbmt/louis-hotel-management.git",
-    accent: "sky",
-    images: [
-      "/projects/louis-hotel.png",
-      "/projects/louis-rooms.png",
-      "/projects/louis-services.png",
-    ],
-  },
-];
+const EMAIL_ADDRESS = "quangminh.softwareengineer@gmail.com";
 
-const skills = [
-  ["Frontend", "React, JavaScript, HTML5, CSS3"],
-  ["Backend", "Node.js, ExpressJS, REST API, Java"],
-  ["Data", "MongoDB, MySQL, MariaDB, PostgreSQL"],
-  ["Tools", "Git, GitHub, Maven, Postman, VS Code"],
-];
-
-const emailService = {
+const EMAIL_SERVICE = {
   serviceId: "primary_service",
   templateId: "template_vf462uw",
   publicKey: "RBAMasf54yLBqRsrE",
 };
 
-function ArrowUpRight() {
+const projects = [
+  {
+    slug: "teamongo",
+    name: "TeaMongo",
+    type: "Full-stack web application",
+    period: "February to May 2026",
+    summary: "A tea sales management platform with authentication, payments, email support, and static file serving.",
+    includes: ["Account flows", "Payment flow", "Email support"],
+    stack: ["React", "Node.js", "Express", "MongoDB"],
+    accent: "blue",
+    liveUrl: "https://tea-mongo.onrender.com",
+    repoUrl: "https://github.com/minh-Coder-sudo/QuanLyQuanTraSua.git",
+    images: [
+      { src: "/projects/tea-mango.webp", alt: "TeaMongo application dashboard", width: 1280, height: 694, caption: "TeaMongo dashboard" },
+      { src: "/projects/tea-mango-story.webp", alt: "TeaMongo story page", width: 1280, height: 692, caption: "Story page" },
+      { src: "/projects/tea-mango-news.webp", alt: "TeaMongo news page", width: 1280, height: 686, caption: "News page" },
+    ],
+  },
+  {
+    slug: "starguardian-system",
+    name: "StarGuardian System",
+    type: "Desktop application",
+    period: "February to May 2026",
+    summary: "A restaurant reservation and payment system designed around a client-server architecture.",
+    includes: ["Reservation workflow", "Payment workflow", "Client-server communication"],
+    stack: ["Java Swing", "Hibernate", "MariaDB", "TCP/UDP"],
+    accent: "lavender",
+    repoUrl: "https://github.com/quochuybt/QuanLyDatBanNhaHang.git",
+    images: [
+      { src: "/projects/starguardian.webp", alt: "StarGuardian restaurant management dashboard", width: 1280, height: 800, caption: "Main workspace" },
+      { src: "/projects/starguardian-menu.webp", alt: "StarGuardian menu management screen", width: 1280, height: 810, caption: "Menu management" },
+      { src: "/projects/starguardian-tables.webp", alt: "StarGuardian table reservation screen", width: 1280, height: 800, caption: "Table reservations" },
+    ],
+  },
+  {
+    slug: "louis-hotel",
+    name: "Louis Hotel",
+    type: "Desktop application",
+    period: "August to December 2025",
+    summary: "A hotel room and service management application built with an MVC architecture and stored procedures.",
+    includes: ["Room management", "Service management", "SQL stored procedures"],
+    stack: ["JavaFX", "FXML", "SQL Server", "JDBC"],
+    accent: "mint",
+    repoUrl: "https://github.com/nvhbmt/louis-hotel-management.git",
+    images: [
+      { src: "/projects/louis-hotel.webp", alt: "Louis Hotel application dashboard", width: 1280, height: 800, caption: "Hotel dashboard" },
+      { src: "/projects/louis-rooms.webp", alt: "Louis Hotel room management screen", width: 1280, height: 800, caption: "Room management" },
+      { src: "/projects/louis-services.webp", alt: "Louis Hotel service management screen", width: 1280, height: 800, caption: "Service management" },
+    ],
+  },
+];
+
+const skillGroups = [
+  { name: "Frontend", tools: ["React", "JavaScript", "HTML5", "CSS3"], note: "Interfaces that stay clear from desktop to mobile." },
+  { name: "Backend", tools: ["Node.js", "Express", "REST APIs", "Java"], note: "Application logic and practical service integrations." },
+  { name: "Data", tools: ["MongoDB", "MySQL", "MariaDB", "SQL Server"], note: "Relational and document databases used across project work." },
+  { name: "Workflow", tools: ["Git", "GitHub", "Maven", "Postman", "VS Code"], note: "Tools used to build, test, and share work with a team." },
+];
+
+function ArrowIcon() {
+  return <svg aria-hidden="true" className="icon icon-arrow" viewBox="0 0 20 20"><path d="M4 10h11M11 5l5 5-5 5" /></svg>;
+}
+
+function ExternalIcon() {
+  return <svg aria-hidden="true" className="icon" viewBox="0 0 20 20"><path d="M8 4h8v8M16 4 7 13M14 11v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4" /></svg>;
+}
+
+function CloseIcon() {
+  return <svg aria-hidden="true" className="icon" viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15" /></svg>;
+}
+
+function CopyIcon() {
+  return <svg aria-hidden="true" className="icon" viewBox="0 0 20 20"><rect x="7" y="6" width="9" height="10" rx="1" /><path d="M13 6V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h2" /></svg>;
+}
+
+function MenuIcon({ open }) {
+  return <svg aria-hidden="true" className="icon menu-icon" viewBox="0 0 20 20">{open ? <path d="m5 5 10 10M15 5 5 15" /> : <path d="M3 5h14M3 10h14M3 15h14" />}</svg>;
+}
+
+function Logo() {
+  return <a className="brand" href="#top" aria-label="Go to the top of Dang Quang Minh’s portfolio"><span aria-hidden="true">MQ</span><span className="brand-dot" aria-hidden="true">.</span></a>;
+}
+
+function ExternalLink({ href, children, className = "text-link" }) {
+  return <a className={className} href={href} target="_blank" rel="noreferrer">{children} <ExternalIcon /></a>;
+}
+
+function ProjectCard({ project, priority, onOpen }) {
+  const cover = project.images[0];
+
   return (
-    <span aria-hidden="true" className="arrow">
-      ↗
-    </span>
+    <article className={`project-card project-card-${project.accent}`}>
+      <button className="project-image-button" type="button" onClick={() => onOpen(project)}>
+        <img src={cover.src} alt={cover.alt} width={cover.width} height={cover.height} loading={priority ? "eager" : "lazy"} decoding="async" />
+        <span className="image-button-label">View screens <ArrowIcon /></span>
+      </button>
+      <div className="project-body">
+        <div className="project-meta"><span>{project.type}</span><span>{project.period}</span></div>
+        <h3>{project.name}</h3>
+        <p>{project.summary}</p>
+        <ul className="project-includes" aria-label={`${project.name} includes`}>
+          {project.includes.map((item) => <li key={item}>{item}</li>)}
+        </ul>
+        <div className="tag-list" aria-label={`${project.name} technologies`}>
+          {project.stack.map((tool) => <span key={tool}>{tool}</span>)}
+        </div>
+        <div className="project-actions">
+          <button className="project-detail-button" type="button" onClick={() => onOpen(project)}>See project details <ArrowIcon /></button>
+          {project.liveUrl ? <ExternalLink href={project.liveUrl}>Live site</ExternalLink> : null}
+          <ExternalLink href={project.repoUrl}>Source code</ExternalLink>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function ProjectViewer({ project, onClose }) {
+  const [imageIndex, setImageIndex] = useState(0);
+  const closeButtonRef = useRef(null);
+  const previousFocusRef = useRef(null);
+  const image = project.images[imageIndex];
+  const showPrevious = () => setImageIndex((current) => (current - 1 + project.images.length) % project.images.length);
+  const showNext = () => setImageIndex((current) => (current + 1) % project.images.length);
+
+  useEffect(() => {
+    previousFocusRef.current = document.activeElement;
+    document.body.classList.add("modal-open");
+    closeButtonRef.current?.focus();
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") onClose();
+      if (event.key === "ArrowLeft") showPrevious();
+      if (event.key === "ArrowRight") showNext();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.classList.remove("modal-open");
+      document.removeEventListener("keydown", onKeyDown);
+      previousFocusRef.current?.focus?.();
+    };
+  }, [onClose]);
+
+  const trapFocus = (event) => {
+    if (event.key !== "Tab") return;
+    const focusable = event.currentTarget.querySelectorAll('button:not([disabled]), a[href]');
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+  };
+
+  return (
+    <div className="viewer-backdrop" role="presentation">
+      <section className="project-viewer" role="dialog" aria-modal="true" aria-labelledby="project-viewer-title" aria-describedby="project-viewer-description" onKeyDown={trapFocus}>
+        <header className="viewer-header">
+          <div><p className="section-kicker">Project preview</p><h2 id="project-viewer-title">{project.name}</h2><p id="project-viewer-description">{project.type} · {project.period}</p></div>
+          <button ref={closeButtonRef} className="icon-button close-button" type="button" onClick={onClose} aria-label="Close project preview"><CloseIcon /></button>
+        </header>
+        <div className="viewer-image-wrap">
+          <img src={image.src} alt={image.alt} width={image.width} height={image.height} />
+          {project.images.length > 1 ? <div className="viewer-controls">
+            <button type="button" className="round-button" onClick={showPrevious} aria-label="Show previous project screen"><span aria-hidden="true">←</span></button>
+            <span aria-live="polite">{imageIndex + 1} of {project.images.length}</span>
+            <button type="button" className="round-button" onClick={showNext} aria-label="Show next project screen"><span aria-hidden="true">→</span></button>
+          </div> : null}
+        </div>
+        <div className="viewer-footer"><p>{image.caption}</p><div>{project.liveUrl ? <ExternalLink href={project.liveUrl}>Open live site</ExternalLink> : null}<ExternalLink href={project.repoUrl}>Open source code</ExternalLink></div></div>
+      </section>
+    </div>
   );
 }
 
 function App() {
   const [activeProject, setActiveProject] = useState(null);
-  const [activeImageIndex, setActiveImageIndex] = useState(0);
-  const [contactForm, setContactForm] = useState({
-    name: "",
-    email: "",
-    message: "",
-  });
-  const [formMessage, setFormMessage] = useState("");
+  const [navOpen, setNavOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const [errors, setErrors] = useState({});
+  const [formStatus, setFormStatus] = useState({ type: "", text: "" });
   const [isSending, setIsSending] = useState(false);
 
-  const updateContactForm = (event) => {
-    const { name, value } = event.target;
-    setContactForm((current) => ({ ...current, [name]: value }));
+  const updateUrlProject = (project) => {
+    const url = new URL(window.location.href);
+    if (project) url.searchParams.set("project", project.slug);
+    else url.searchParams.delete("project");
+    window.history.pushState({}, "", url);
   };
-
-  const sendEmail = async (event) => {
-    event.preventDefault();
-    const { name, email, message } = contactForm;
-    setIsSending(true);
-    setFormMessage("");
-
-    try {
-      await emailjs.send(
-        emailService.serviceId,
-        emailService.templateId,
-        {
-          name,
-          email,
-          message,
-          title: `Portfolio message from ${name}`,
-        },
-        { publicKey: emailService.publicKey },
-      );
-      setContactForm({ name: "", email: "", message: "" });
-      setFormMessage("Message sent. Thanks - Minh will get back to you soon!");
-    } catch (error) {
-      console.error("EmailJS error:", error);
-      const reason = error?.text || error?.message || "Unknown EmailJS error";
-      setFormMessage(`Message could not be sent: ${reason}`);
-    } finally {
-      setIsSending(false);
-    }
-  };
-
-  const scrollToSection = (event) => {
-    event.preventDefault();
-    const target = document.querySelector(
-      event.currentTarget.getAttribute("href"),
-    );
-    if (!target) return;
-
-    const reduceMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    if (reduceMotion) {
-      target.scrollIntoView();
-      return;
-    }
-
-    const start = window.scrollY;
-    const destination = target.getBoundingClientRect().top + start - 18;
-    const distance = destination - start;
-    const duration = Math.min(1050, Math.max(580, Math.abs(distance) * 0.42));
-    const startedAt = performance.now();
-    const easeOutQuint = (progress) => 1 - Math.pow(1 - progress, 5);
-
-    const animate = (now) => {
-      const progress = Math.min((now - startedAt) / duration, 1);
-      window.scrollTo(0, start + distance * easeOutQuint(progress));
-      if (progress < 1) requestAnimationFrame(animate);
-    };
-    requestAnimationFrame(animate);
-  };
+  const openProject = (project, syncUrl = true) => { setActiveProject(project); if (syncUrl) updateUrlProject(project); };
+  const closeProject = () => { setActiveProject(null); updateUrlProject(null); };
 
   useEffect(() => {
-    const elements = document.querySelectorAll(".reveal");
-    const observer = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
-          }
-        }),
-      { threshold: 0.14, rootMargin: "0px 0px -55px" },
-    );
-
-    elements.forEach((element) => observer.observe(element));
-    return () => observer.disconnect();
+    const openProjectFromUrl = () => {
+      const slug = new URLSearchParams(window.location.search).get("project");
+      setActiveProject(projects.find((project) => project.slug === slug) || null);
+    };
+    openProjectFromUrl();
+    window.addEventListener("popstate", openProjectFromUrl);
+    return () => window.removeEventListener("popstate", openProjectFromUrl);
   }, []);
 
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL_ADDRESS);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch { setFormStatus({ type: "info", text: "Select the email address above to copy it." }); }
+  };
+  const updateForm = (event) => {
+    const { name, value } = event.target;
+    setForm((current) => ({ ...current, [name]: value }));
+    setErrors((current) => ({ ...current, [name]: "" }));
+  };
+  const validateForm = () => {
+    const nextErrors = {};
+    if (form.name.trim().length < 2) nextErrors.name = "Enter your name so Minh knows how to reply.";
+    if (!/^\S+@\S+\.\S+$/.test(form.email)) nextErrors.email = "Enter a valid email address.";
+    if (form.message.trim().length < 12) nextErrors.message = "Add a little more detail so the message is useful.";
+    return nextErrors;
+  };
+  const sendEmail = async (event) => {
+    event.preventDefault();
+    const nextErrors = validateForm();
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      setFormStatus({ type: "error", text: "Check the highlighted fields and try again." });
+      window.requestAnimationFrame(() => document.querySelector("[aria-invalid='true']")?.focus());
+      return;
+    }
+    setIsSending(true);
+    setFormStatus({ type: "", text: "" });
+    try {
+      const { default: emailjs } = await import("@emailjs/browser");
+      await emailjs.send(EMAIL_SERVICE.serviceId, EMAIL_SERVICE.templateId, { name: form.name.trim(), email: form.email.trim(), message: form.message.trim(), title: `Portfolio message from ${form.name.trim()}` }, { publicKey: EMAIL_SERVICE.publicKey });
+      setForm({ name: "", email: "", message: "" });
+      setFormStatus({ type: "success", text: "Thanks — your message is on its way." });
+    } catch { setFormStatus({ type: "error", text: "The form could not send your message. Email Minh directly at quangminh.softwareengineer@gmail.com." }); }
+    finally { setIsSending(false); }
+  };
+  const closeNav = () => setNavOpen(false);
+
   return (
-    <main>
-      <nav className="nav shell hero-enter">
-        <a className="brand" href="#top" aria-label="Go to top">
-          MQ<span>.</span>
-        </a>
-        <div className="nav-links">
-          <a href="#about" onClick={scrollToSection}>
-            About
-          </a>
-          <a href="#work" onClick={scrollToSection}>
-            Work
-          </a>
-          <a href="#contact" onClick={scrollToSection}>
-            Contact
-          </a>
-        </div>
-        <a
-          className="nav-cta"
-          href="mailto:quangminh.softwareengineer@gmail.com"
-        >
-          Let's talk <ArrowUpRight />
-        </a>
-      </nav>
-
-      <section className="hero shell" id="top">
-        <div className="availability hero-enter delay-1">
-          <span></span> Available for internship & fresher roles
-        </div>
-        <p className="eyebrow hero-enter delay-1">
-          Software developer · Ho Chi Minh City
-        </p>
-        <h1 className="hero-enter delay-2">
-          Building useful
-          <br />
-          <em>digital things.</em>
-        </h1>
-        <div className="hero-bottom hero-enter delay-3">
-          <p>
-            I’m Dang Quang Minh, a software engineering student who enjoys
-            taking products from an early idea to a working experience.
-          </p>
-        </div>
-        <div className="hero-orbit orbit-one"></div>
-        <div className="hero-orbit orbit-two"></div>
-        <figure className="hero-profile hero-enter delay-4">
-          <img src="/minh-profile.png" alt="Dang Quang Minh" />
-          <span className="tech-bubble java">Java</span>
-          <span className="tech-bubble react">React</span>
-          <span className="tech-bubble node">Node.js</span>
-          <span className="tech-bubble sql">SQL</span>
-          <span className="tech-bubble mongo">MongoDB</span>
-        </figure>
-      </section>
-
-      <section className="about shell section" id="about">
-        <div className="section-label reveal">01 / ABOUT</div>
-        <div className="about-content">
-          <h2 className="reveal">
-            A developer who values <i>clarity</i> and collaboration.
-          </h2>
-          <div className="about-copy reveal reveal-delay-1">
-            <p>
-              I study Software Engineering at Industrial University of Ho Chi
-              Minh City and build desktop and web applications with Java and
-              JavaScript.
-            </p>
-            <p>
-              I’m comfortable with layered architectures, relational databases,
-              client-server communication, and turning requirements into
-              reliable features.
-            </p>
-            <div className="stats">
-              <div>
-                <strong>3.46</strong>
-                <span>GPA / 4.0</span>
-              </div>
-              <div>
-                <strong>845</strong>
-                <span>TOEIC score</span>
-              </div>
-              <div>
-                <strong>2023</strong>
-                <span>Started at IUH</span>
-              </div>
-            </div>
+    <>
+      <a className="skip-link" href="#main-content">Skip to main content</a>
+      <header className="site-header">
+        <nav className="shell navigation" aria-label="Primary navigation">
+          <Logo />
+          <button className="menu-toggle" type="button" onClick={() => setNavOpen((open) => !open)} aria-expanded={navOpen} aria-controls="site-menu" aria-label={navOpen ? "Close navigation" : "Open navigation"}><MenuIcon open={navOpen} /></button>
+          <div className={`nav-menu ${navOpen ? "is-open" : ""}`} id="site-menu"><a href="#work" onClick={closeNav}>Work</a><a href="#profile" onClick={closeNav}>Profile</a><a href="#skills" onClick={closeNav}>Stack</a><a href="#contact" onClick={closeNav}>Contact</a></div>
+          <a className="nav-contact" href="#contact">Let’s talk <ArrowIcon /></a>
+        </nav>
+      </header>
+      <main id="main-content">
+        <section className="hero shell" id="top">
+          <div className="hero-copy intro-sequence">
+            <p className="availability"><span aria-hidden="true" /> Open to internship & fresher roles</p>
+            <p className="section-kicker">Software developer based in Ho Chi Minh City</p>
+            <h1>Building reliable digital products from a clear idea.</h1>
+            <p className="hero-summary">I’m Dang Quang Minh, a software engineering student who builds web and desktop applications with Java and JavaScript.</p>
+            <div className="hero-actions"><a className="button button-primary" href="#work">See selected work <ArrowIcon /></a><a className="button button-secondary" href="#contact">Request CV</a></div>
+            <ul className="hero-details" aria-label="Profile highlights"><li>Ho Chi Minh City</li><li>Java & JavaScript</li><li>GPA 3.46 / 4.0</li></ul>
           </div>
-        </div>
-      </section>
-
-      <section className="work section" id="work">
-        <div className="shell">
-          <div className="section-label reveal">02 / SELECTED WORK</div>
-          <div className="work-head">
-            <h2 className="reveal">
-              Projects I’ve helped
-              <br />
-              bring to life.
-            </h2>
-            <p className="reveal reveal-delay-1">
-              Coursework, team leadership, and practical full-stack development.
-            </p>
-          </div>
-          <div className="project-list">
-            {projects.map((project, index) => (
-              <article
-                className={`project-card ${project.accent} reveal`}
-                style={{ "--delay": `${index * 110}ms` }}
-                key={project.name}
-              >
-                <div className="project-top">
-                  <span>{project.number}</span>
-                  <span>{project.period}</span>
-                </div>
-                <button
-                  className="project-art project-preview-trigger"
-                  type="button"
-                  onClick={() => {
-                    setActiveProject(project);
-                    setActiveImageIndex(0);
-                  }}
-                  aria-label={`View ${project.name} screenshots`}
-                >
-                  <div className="window">
-                    <i></i>
-                    <i></i>
-                    <i></i>
-                    <b></b>
-                    <b></b>
-                    <b></b>
-                  </div>
-                  <div className="shape"></div>
-                  <span>View project screens ↗</span>
-                </button>
-                <div className="project-info">
-                  <p className="project-type">{project.type}</p>
-                  <h3>{project.name}</h3>
-                  <p>{project.description}</p>
-                  <div className="tags">
-                    {project.stack.map((tag) => (
-                      <span key={tag}>{tag}</span>
-                    ))}
-                  </div>
-                  <div className="project-links">
-                    {project.url && (
-                      <a href={project.url} target="_blank" rel="noreferrer">
-                        View live <ArrowUpRight />
-                      </a>
-                    )}
-                    <a href={project.repo} target="_blank" rel="noreferrer">
-                      Source code <ArrowUpRight />
-                    </a>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {activeProject && (
-        <div
-          className="project-modal-backdrop"
-          role="presentation"
-          onClick={() => setActiveProject(null)}
-        >
-          <section
-            className="project-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="project-modal-title"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="project-modal-head">
-              <div>
-                <p>PROJECT PREVIEW</p>
-                <h2 id="project-modal-title">{activeProject.name}</h2>
-              </div>
-            </div>
-            <div className="project-carousel">
-              <img
-                src={activeProject.images[activeImageIndex]}
-                alt={`${activeProject.name} screen ${activeImageIndex + 1}`}
-              />
-              <button
-                type="button"
-                className="carousel-control previous"
-                onClick={() =>
-                  setActiveImageIndex(
-                    (current) =>
-                      (current - 1 + activeProject.images.length) %
-                      activeProject.images.length,
-                  )
-                }
-                aria-label="Previous project screen"
-              >
-                ←
-              </button>
-              <button
-                type="button"
-                className="carousel-control next"
-                onClick={() =>
-                  setActiveImageIndex(
-                    (current) => (current + 1) % activeProject.images.length,
-                  )
-                }
-                aria-label="Next project screen"
-              >
-                →
-              </button>
-              <p className="carousel-count">
-                {activeImageIndex + 1} / {activeProject.images.length}
-              </p>
-            </div>
-          </section>
-        </div>
-      )}
-
-      <section className="skills shell section">
-        <div className="section-label reveal">03 / TOOLKIT</div>
-        <div className="skills-content">
-          <h2 className="reveal">
-            Always learning
-            <br />
-            the next <i>useful tool.</i>
-          </h2>
-          <div className="skill-list">
-            {skills.map(([name, tools], index) => (
-              <div
-                className="skill-row reveal"
-                style={{ "--delay": `${index * 90 + 120}ms` }}
-                key={name}
-              >
-                <span>0{index + 1}</span>
-                <strong>{name}</strong>
-                <p>{tools}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <footer id="contact">
-        <div className="shell footer-inner">
-          <p className="eyebrow reveal">04 / CONTACT</p>
-          <div className="contact-grid">
-            <div className="contact-intro reveal">
-              <h2>
-                Let’s build something
-                <br />
-                <i>thoughtful.</i>
-              </h2>
-              <p>
-                Open to Software Developer Intern and Junior Developer
-                opportunities in Ho Chi Minh City and remote teams.
-              </p>
-              <a
-                className="email"
-                href="mailto:quangminh.softwareengineer@gmail.com"
-              >
-                quangminh.softwareengineer@gmail.com <ArrowUpRight />
-              </a>
-              <div className="contact-links">
-                <a
-                  href="https://github.com/minh-Coder-sudo"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  GitHub <ArrowUpRight />
-                </a>
-                <a
-                  href="https://www.linkedin.com/in/quang-minh-dang-754644387/"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  LinkedIn <ArrowUpRight />
-                </a>
-                <a href="tel:+84919224071">Call +84 919 224 071</a>
-                <a
-                  href="https://zalo.me/84919224071"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Zalo <ArrowUpRight />
-                </a>
-              </div>
-            </div>
-            <form
-              className="contact-form reveal reveal-delay-1"
-              onSubmit={sendEmail}
-            >
-              <label htmlFor="name">Your name</label>
-              <input
-                id="name"
-                name="name"
-                type="text"
-                value={contactForm.name}
-                onChange={updateContactForm}
-                placeholder="Nguyen Van A"
-                required
-              />
-              <label htmlFor="email">Email address</label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                value={contactForm.email}
-                onChange={updateContactForm}
-                placeholder="you@company.com"
-                required
-              />
-              <label htmlFor="message">How can I help?</label>
-              <textarea
-                id="message"
-                name="message"
-                value={contactForm.message}
-                onChange={updateContactForm}
-                placeholder="Tell me a little about your project or opportunity..."
-                rows="4"
-                required
-              />
-              <button type="submit" disabled={isSending}>
-                {isSending ? (
-                  "Sending..."
-                ) : (
-                  <>
-                    Send message <ArrowUpRight />
-                  </>
-                )}
-              </button>
-              {formMessage && (
-                <p className="form-message" role="status">
-                  {formMessage}
-                </p>
-              )}
-            </form>
-          </div>
-          <div className="footer-bottom reveal reveal-delay-2">
-            <span>© 2026 Dang Quang Minh · Ho Chi Minh City, GMT+7</span>
-            <div>
-              <a
-                href="https://github.com/minh-Coder-sudo"
-                target="_blank"
-                rel="noreferrer"
-              >
-                GitHub
-              </a>
-              <a href="tel:+84919224071">+84 919 224 071</a>
-            </div>
-          </div>
-        </div>
-      </footer>
-    </main>
+          <figure className="hero-portrait intro-sequence portrait-sequence">
+            <div className="portrait-frame"><img src="/minh-profile.webp" alt="Dang Quang Minh" width="720" height="720" fetchPriority="high" decoding="async" /></div>
+            <figcaption><span>Dang Quang Minh</span><span>Software Engineering</span></figcaption><div className="portrait-stamp" aria-hidden="true">Code<br />with<br />care</div>
+          </figure>
+        </section>
+        <section className="work-section section" id="work">
+          <div className="shell"><div className="section-heading"><div><p className="section-kicker">Selected work</p><h2>Projects that show how I build.</h2></div><p>Each project is linked to its code, screens, and a concise summary of what it includes.</p></div><div className="project-grid">{projects.map((project, index) => <ProjectCard key={project.slug} project={project} priority={index === 0} onOpen={openProject} />)}</div></div>
+        </section>
+        <section className="profile-section section" id="profile">
+          <div className="shell profile-grid"><div className="profile-intro"><p className="section-kicker">Profile</p><h2>A practical foundation for product work.</h2><p>I study Software Engineering at Industrial University of Ho Chi Minh City. I enjoy translating requirements into useful flows, from data models and APIs to interfaces people can understand.</p><a className="text-link profile-contact" href="#contact">Start a conversation <ArrowIcon /></a></div><dl className="profile-facts"><div><dt>Education</dt><dd>Software Engineering<br />Industrial University of Ho Chi Minh City</dd></div><div><dt>Study since</dt><dd>2023</dd></div><div><dt>English</dt><dd>TOEIC score 845</dd></div><div><dt>Availability</dt><dd>Internship & fresher opportunities</dd></div></dl></div>
+        </section>
+        <section className="skills-section section" id="skills"><div className="shell skills-layout"><div className="skills-heading"><p className="section-kicker">Tools I use</p><h2>Technology with a place in the work.</h2></div><div className="skill-groups">{skillGroups.map((group) => <article className="skill-group" key={group.name}><h3>{group.name}</h3><p>{group.note}</p><ul>{group.tools.map((tool) => <li key={tool}>{tool}</li>)}</ul></article>)}</div></div></section>
+        <section className="contact-section section" id="contact"><div className="shell contact-layout"><div className="contact-copy"><p className="section-kicker">Contact</p><h2>Let’s discuss the next opportunity.</h2><p>I’m open to software developer internship and fresher opportunities in Ho Chi Minh City, hybrid, or remote teams.</p><a className="contact-email" href={`mailto:${EMAIL_ADDRESS}`}>{EMAIL_ADDRESS}</a><button className="copy-email" type="button" onClick={copyEmail}><CopyIcon /> {copied ? "Email copied" : "Copy email"}</button><div className="social-links" aria-label="Professional links"><ExternalLink href="https://github.com/minh-Coder-sudo">GitHub</ExternalLink><ExternalLink href="https://www.linkedin.com/in/quang-minh-dang-754644387/">LinkedIn</ExternalLink><a className="text-link" href="tel:+84919224071">Call +84 919 224 071</a></div></div>
+          <form className="contact-form" onSubmit={sendEmail} noValidate><div className="form-field"><label htmlFor="name">Your name</label><input id="name" name="name" type="text" autoComplete="name" value={form.name} onChange={updateForm} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "name-error" : undefined} placeholder="Nguyen Van A…" />{errors.name ? <p id="name-error" className="field-error">{errors.name}</p> : null}</div><div className="form-field"><label htmlFor="email">Email address</label><input id="email" name="email" type="email" inputMode="email" autoComplete="email" spellCheck="false" value={form.email} onChange={updateForm} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "email-error" : undefined} placeholder="you@company.com…" />{errors.email ? <p id="email-error" className="field-error">{errors.email}</p> : null}</div><div className="form-field"><label htmlFor="message">How can I help?</label><textarea id="message" name="message" rows="5" autoComplete="off" value={form.message} onChange={updateForm} aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? "message-error" : undefined} placeholder="Tell Minh a little about the role or project…" />{errors.message ? <p id="message-error" className="field-error">{errors.message}</p> : null}</div><button className="button button-primary form-submit" type="submit" disabled={isSending}>{isSending ? "Sending…" : <>Send message <ArrowIcon /></>}</button>{formStatus.text ? <p className={`form-status ${formStatus.type}`} aria-live="polite">{formStatus.text}</p> : null}</form>
+        </div></section>
+      </main>
+      <footer className="site-footer"><div className="shell footer-content"><span>© 2026 Dang Quang Minh</span><a href="#top">Back to top ↑</a></div></footer>
+      {activeProject ? <ProjectViewer project={activeProject} onClose={closeProject} /> : null}
+    </>
   );
 }
 
-createRoot(document.getElementById("root")).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+createRoot(document.getElementById("root")).render(<StrictMode><App /></StrictMode>);
