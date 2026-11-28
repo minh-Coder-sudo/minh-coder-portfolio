@@ -97,10 +97,10 @@ const projects = [
 ];
 
 const skillGroups = [
-  { name: "Frontend", tools: ["React", "JavaScript", "HTML5", "CSS3"], note: "Interfaces that stay clear from desktop to mobile." },
-  { name: "Backend", tools: ["Node.js", "Express", "REST APIs", "Java"], note: "Application logic and practical service integrations." },
-  { name: "Data", tools: ["MongoDB", "MySQL", "MariaDB", "SQL Server"], note: "Relational and document databases used across project work." },
-  { name: "Workflow", tools: ["Git", "GitHub", "Maven", "Postman", "VS Code"], note: "Tools used to build, test, and share work with a team." },
+  { name: "Frontend", tools: ["React", "React Native", "Expo", "TypeScript", "JavaScript", "HTML5", "CSS3"], note: "Interfaces that stay clear from desktop to mobile." },
+  { name: "Backend", tools: ["Node.js", "Express", "Spring Boot", "Java", "REST APIs", "LiveKit"], note: "Application logic, realtime communication, and practical service integrations." },
+  { name: "Data", tools: ["Supabase", "MongoDB", "MySQL", "MariaDB", "SQL Server"], note: "Cloud, relational, and document data services used across project work." },
+  { name: "Workflow", tools: ["Vite", "Git", "GitHub", "Maven", "Postman", "VS Code"], note: "Tools used to build, test, and share work with a team." },
 ];
 
 function ArrowIcon() {
