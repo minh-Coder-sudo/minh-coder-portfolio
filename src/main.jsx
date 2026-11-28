@@ -4,6 +4,8 @@ import "./styles.css";
 
 const EMAIL_ADDRESS = "quangminh.softwareengineer@gmail.com";
 
+const asset = (path) => `${import.meta.env.BASE_URL}${path.replace(/^\//, "")}`;
+
 const EMAIL_SERVICE = {
   serviceId: "primary_service",
   templateId: "template_vf462uw",
@@ -135,7 +137,7 @@ function ProjectCard({ project, priority, onOpen }) {
   return (
     <article className={`project-card project-card-${project.accent}`} data-reveal>
       <button className="project-image-button" type="button" onClick={() => onOpen(project)}>
-        <img src={cover.src} alt={cover.alt} width={cover.width} height={cover.height} loading={priority ? "eager" : "lazy"} decoding="async" />
+        <img src={asset(cover.src)} alt={cover.alt} width={cover.width} height={cover.height} loading={priority ? "eager" : "lazy"} decoding="async" />
         <span className="image-button-label">View screens <ArrowIcon /></span>
       </button>
       <div className="project-body">
@@ -200,7 +202,7 @@ function ProjectViewer({ project, onClose }) {
           <button ref={closeButtonRef} className="icon-button close-button" type="button" onClick={onClose} aria-label="Close project preview"><CloseIcon /></button>
         </header>
         <div className="viewer-image-wrap">
-          <img src={image.src} alt={image.alt} width={image.width} height={image.height} />
+          <img src={asset(image.src)} alt={image.alt} width={image.width} height={image.height} />
           {project.images.length > 1 ? <div className="viewer-controls">
             <button type="button" className="round-button" onClick={showPrevious} aria-label="Show previous project screen"><span aria-hidden="true">←</span></button>
             <span aria-live="polite">{imageIndex + 1} of {project.images.length}</span>
@@ -325,7 +327,7 @@ function App() {
             <ul className="hero-details" aria-label="Profile highlights"><li>Ho Chi Minh City</li><li>Java & JavaScript</li><li>GPA 3.46 / 4.0</li></ul>
           </div>
           <figure className="hero-portrait intro-sequence portrait-sequence">
-            <div className="portrait-frame"><img src="/minh-profile.webp" alt="Dang Quang Minh" width="720" height="720" fetchPriority="high" decoding="async" /></div>
+            <div className="portrait-frame"><img src={asset("/minh-profile.webp")} alt="Dang Quang Minh" width="720" height="720" fetchPriority="high" decoding="async" /></div>
             <figcaption><span>Dang Quang Minh</span><span>Software Engineering</span></figcaption><div className="portrait-stamp" aria-hidden="true">Code<br />with<br />care</div>
           </figure>
         </section>
