@@ -16,6 +16,7 @@
   --success: #2f6a58;
   --danger: #a44751;
   --shadow: 0 18px 46px rgba(38, 50, 72, 0.1);
+  --display-font: "Playfair Display", Georgia, serif;
   font-family: "Nunito", Arial, sans-serif;
   font-synthesis: none;
 }
@@ -57,7 +58,7 @@ img { max-width: 100%; }
 .availability, .section-kicker { margin: 0; color: var(--blue); font-size: 0.78rem; font-weight: 800; letter-spacing: 0.055em; text-transform: uppercase; }
 .availability { display: inline-flex; align-items: center; gap: 0.55rem; margin-bottom: 2.3rem; padding: 0.45rem 0.75rem; border: 1px solid #d4e5dc; border-radius: 999px; background: #f4faf6; color: var(--success); letter-spacing: 0.035em; text-transform: none; }
 .availability span { width: 0.52rem; height: 0.52rem; border-radius: 50%; background: #5bb284; box-shadow: 0 0 0 4px #dff2e7; }
-.hero h1, .section-heading h2, .profile-intro h2, .skills-heading h2, .contact-copy h2 { margin: 0; font-weight: 800; letter-spacing: -0.055em; line-height: 1.05; text-wrap: balance; }
+.hero h1, .section-heading h2, .profile-intro h2, .skills-heading h2, .contact-copy h2 { margin: 0; font-family: var(--display-font); font-weight: 700; letter-spacing: -0.045em; line-height: 1; text-wrap: balance; }
 .hero h1 { max-width: 11ch; margin-top: 1.05rem; font-size: clamp(3.05rem, 6.1vw, 5.7rem); }
 .hero-summary { max-width: 36rem; margin: 1.65rem 0 0; color: var(--ink-soft); font-size: clamp(1.05rem, 1.8vw, 1.18rem); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
