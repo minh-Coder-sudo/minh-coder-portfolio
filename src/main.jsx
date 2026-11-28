@@ -26,7 +26,7 @@ const projects = [
     images: [
       { src: "/projects/heartsync-match.webp", alt: "HeartSync mutual match screen", width: 858, height: 1908, caption: "Mutual match moment" },
       { src: "/projects/heartsync-chat.webp", alt: "HeartSync realtime chat screen", width: 858, height: 1908, caption: "Realtime conversation" },
-      { src: "/projects/heartsync-profile.webp", alt: "HeartSync profile editing screen", width: 858, height: 1908, caption: "Profile editing" },
+      { src: "/projects/heartsync-discover.webp", alt: "HeartSync discovery screen showing a profile card in Ho Chi Minh City", width: 310, height: 690, caption: "Discover people nearby" },
     ],
   },
   {
