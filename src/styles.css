@@ -139,6 +139,7 @@ img { max-width: 100%; }
 .social-icon-link-phone .social-icon { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.85; }
 .social-icon-link-github { color: var(--ink); }
 .social-icon-link-linkedin { color: #2e6097; }
+.social-icon-link-facebook { color: #396bab; }
 .social-icon-link-phone { color: var(--success); }
 .social-icon-link::after { position: absolute; z-index: 2; bottom: calc(100% + 0.6rem); left: 50%; width: max-content; max-width: 13rem; padding: 0.42rem 0.58rem; border-radius: 0.48rem; background: var(--ink); color: #fff; content: attr(data-tooltip); font-size: 0.72rem; font-weight: 800; line-height: 1.2; opacity: 0; pointer-events: none; transform: translate(-50%, 0.35rem); transition: opacity 150ms ease, transform 150ms ease; }
 .social-icon-link:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
