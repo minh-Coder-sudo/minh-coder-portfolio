@@ -133,7 +133,17 @@ img { max-width: 100%; }
 .contact-email { display: inline-block; max-width: 100%; margin-top: 2rem; color: var(--ink); font-size: clamp(1.15rem, 2.6vw, 1.7rem); font-weight: 800; letter-spacing: -0.035em; overflow-wrap: anywhere; text-decoration-color: #9fafc2; text-underline-offset: 0.23em; }
 .contact-email:hover { color: var(--blue-dark); }
 .copy-email { margin-top: 0.65rem; color: var(--blue-dark); }
-.social-links { display: flex; flex-wrap: wrap; gap: 0.8rem 1.25rem; margin-top: 2rem; }
+.social-links { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+.social-icon-link { position: relative; display: grid; width: 3.05rem; height: 3.05rem; place-items: center; border: 1px solid rgba(201, 211, 225, 0.95); border-radius: 1rem; background: rgba(255, 255, 255, 0.88); color: var(--ink); box-shadow: 0 8px 18px rgba(38, 50, 72, 0.08); text-decoration: none; transition: transform 170ms ease, border-color 170ms ease, box-shadow 170ms ease, background-color 170ms ease; }
+.social-icon { width: 1.3rem; height: 1.3rem; fill: currentColor; }
+.social-icon-link-phone .social-icon { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.85; }
+.social-icon-link-github { color: var(--ink); }
+.social-icon-link-linkedin { color: #2e6097; }
+.social-icon-link-phone { color: var(--success); }
+.social-icon-link::after { position: absolute; z-index: 2; bottom: calc(100% + 0.6rem); left: 50%; width: max-content; max-width: 13rem; padding: 0.42rem 0.58rem; border-radius: 0.48rem; background: var(--ink); color: #fff; content: attr(data-tooltip); font-size: 0.72rem; font-weight: 800; line-height: 1.2; opacity: 0; pointer-events: none; transform: translate(-50%, 0.35rem); transition: opacity 150ms ease, transform 150ms ease; }
+.social-icon-link:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
+.social-icon-link:focus-visible { outline-offset: 4px; }
+@media (hover: hover) { .social-icon-link:hover { border-color: currentColor; background: #fff; box-shadow: 0 12px 22px rgba(38, 50, 72, 0.14); transform: translateY(-0.16rem); } .social-icon-link:hover::after { opacity: 1; transform: translate(-50%, 0); } }
 .contact-form { padding: clamp(1.25rem, 3vw, 1.8rem); border: 1px solid rgba(201, 193, 222, 0.85); border-radius: 1.1rem; background: rgba(255, 255, 255, 0.72); box-shadow: 0 12px 34px rgba(73, 65, 108, 0.08); }
 .form-field { margin-bottom: 1.15rem; }
 .form-field label { display: block; margin-bottom: 0.42rem; color: var(--ink); font-size: 0.86rem; font-weight: 800; }
@@ -248,7 +258,7 @@ body.reveal-ready .contact-form[data-reveal].is-revealed { animation: reveal-for
   .hero h1 { font-size: 2.75rem; }
   .hero-details { display: grid; }
   .project-meta { align-items: start; flex-direction: column; }
-  .social-links { flex-direction: column; align-items: flex-start; }
+  .social-links { align-items: center; }
 }
 
 @media (hover: hover) { .project-image-button:hover .image-button-label { background: var(--blue); color: #fff; } }
